@@ -45,6 +45,7 @@ jobs:
         with:
           node-version: 24.x
       - name: Create a package with a local origin
+        id: package
         run: |
           git init --quiet --bare --initial-branch=master "$RUNNER_TEMP/origin"
           git init --quiet --initial-branch=master .
@@ -61,11 +62,13 @@ jobs:
             echo "STUB_DIR=$RUNNER_TEMP/stub"
           } >> "$GITHUB_ENV"
           echo "$GITHUB_WORKSPACE/action/test/stubs" >> "$GITHUB_PATH"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: prepare
         uses: ./action/prepare
         with:
           increment: minor
           branch: master
+          tested-commit: ${{ steps.package.outputs.commit }}
       - id: publish
         uses: ./action
         with:
@@ -75,9 +78,11 @@ jobs:
           PREPARED: ${{ steps.prepare.outputs.version }} ${{ steps.prepare.outputs.tag }}
           PUBLISHED: ${{ steps.publish.outputs.tag }} ${{ steps.publish.outputs.npm-outcome }} ${{ steps.publish.outputs.push-outcome }}
           COMMIT: ${{ steps.publish.outputs.commit }}
+          TESTED: ${{ steps.package.outputs.commit }}
         run: |
           cat "$STUB_DIR/log"
           test "$PREPARED" = '1.3.0 v1.3.0'
           test "$PUBLISHED" = 'v1.3.0 staged pushed'
           test "$(git -C "$RUNNER_TEMP/origin" rev-parse master)" = "$COMMIT"
+          test "$(git rev-parse HEAD^)" = "$TESTED"
           test "$(git -C "$RUNNER_TEMP/origin" rev-parse 'v1.3.0^{commit}')" = "$COMMIT"

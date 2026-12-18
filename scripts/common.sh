@@ -22,6 +22,12 @@ require_branch() {
   git check-ref-format "refs/heads/$1" || fail "Invalid release branch '$1'."
 }
 
+# True when the version is a prerelease, such as 2.0.0-beta.0.
+is_prerelease() {
+  local version=${1%%+*}
+  [[ "$version" == *-* ]]
+}
+
 # Print the commit the branch is at on the remote. Fails when the remote cannot be asked.
 remote_branch_commit() {
   local refs

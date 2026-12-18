@@ -4,8 +4,11 @@ author: Borewit
 
 inputs:
   increment:
-    description: Version increment (patch, minor or major), or retry to release the existing tag of the current version again
+    description: Version increment (patch, minor, major, premajor, preminor, prepatch or prerelease), or most-recent-tag to release the existing tag of the current version again
     required: true
+  preid:
+    description: Prerelease identifier for the pre* increments, such as beta or rc; empty gives versions such as 1.2.4-0
+    default: ''
   branch:
     description: Release branch
     default: ${{ github.event.repository.default_branch }}
@@ -15,6 +18,9 @@ inputs:
   git-user-email:
     description: Email address of the author of the release commit and tag
     default: 41898282+github-actions[bot]@users.noreply.github.com
+  tested-commit:
+    description: Full SHA of the commit your test job tested; fails unless the release is based on it (the tagged commit for most-recent-tag). Empty skips the check
+    default: ''
   npm-version:
     description: npm version to install globally; staging needs 11.15.0 or later. Empty keeps the installed version
     default: ^11.15.0
@@ -29,6 +35,9 @@ outputs:
   commit:
     description: Release commit
     value: ${{ steps.prepare.outputs.commit }}
+  prerelease:
+    description: true when the version is a prerelease, such as 2.0.0-beta.0
+    value: ${{ steps.prepare.outputs.prerelease }}
 
 runs:
   using: composite
@@ -37,8 +46,10 @@ runs:
       shell: bash
       env:
         INCREMENT: ${{ inputs.increment }}
+        PREID: ${{ inputs.preid }}
         BRANCH: ${{ inputs.branch }}
         GIT_USER_NAME: ${{ inputs.git-user-name }}
         GIT_USER_EMAIL: ${{ inputs.git-user-email }}
         NPM_VERSION: ${{ inputs.npm-version }}
+        TESTED_COMMIT: ${{ inputs.tested-commit }}
       run: '"$GITHUB_ACTION_PATH/../scripts/prepare.sh"'

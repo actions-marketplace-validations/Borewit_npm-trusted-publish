@@ -13,6 +13,9 @@ inputs:
   branch:
     description: Release branch; must be the same as for the prepare action
     default: ${{ github.event.repository.default_branch }}
+  dist-tag:
+    description: npm dist-tag to release under, such as next or v1-lts; empty means latest, and next for a prerelease
+    default: ''
   npm-user:
     description: npm user or organization whose staged packages page the job summary links to
     default: ''
@@ -41,6 +44,7 @@ runs:
       shell: bash
       env:
         MODE: ${{ inputs.mode }}
+        DIST_TAG: ${{ inputs.dist-tag }}
         BRANCH: ${{ inputs.branch }}
         NPM_USER: ${{ inputs.npm-user }}
       run: '"$GITHUB_ACTION_PATH/scripts/publish.sh"'
